@@ -1,0 +1,30 @@
+---
+layout: null
+sitemap: false
+---
+# honestAFblog
+
+> The personal site of Alex Friedrichsen (HonestAF): a blog about AI agents, data science and competitive Magic: The Gathering, plus a portfolio and resume.
+
+The portfolio at {{ site.url }}/Portfolio/ is an interactive Windows XP-style desktop made for people to explore. For the same information as plain text, read the text version below.
+
+## About Alex
+
+- [Portfolio, text version]({{ site.url }}/Portfolio/text/): background, work history, education, skills, projects and contact on one page
+- [Resume]({{ site.url }}/Portfolio/resume/): also as a [PDF]({{ site.url }}/Portfolio/resume/alex-friedrichsen-resume.pdf)
+- [About]({{ site.url }}/about/): short note and contact
+
+## Projects
+
+- [Portfolio]({{ site.url }}/Portfolio/): the interactive version
+- [MTG Skill Analyzer]({{ site.url }}/mtg-skill-analyzer/): Magic matchup win rates adjusted for player skill
+
+## Blog posts
+{% for post in site.posts %}
+- [{{ post.title }}]({{ site.url }}{{ post.url }}): {{ post.date | date: "%Y-%m-%d" }}
+{%- endfor %}
+
+## Optional
+
+- [Post archive]({{ site.url }}/archive/)
+- [Atom feed]({{ site.url }}/feed.xml): the latest posts in full

@@ -9,7 +9,7 @@ in_progress_posts. New posts are picked up automatically; the Portfolio lives in
 its own repository, so its pages are listed here by hand.
 {%- endcomment %}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{%- assign paths = "/,/about/,/archive/,/mtg-skill-analyzer/,/glasshand/,/Portfolio/,/Portfolio/text/,/Portfolio/resume/,/Portfolio/research/handoff-protocol/,/Portfolio/research/failure-modes/,/Portfolio/research/landscape-2026/,/Portfolio/research/agent-economies/" | split: "," %}
+{%- assign paths = "/,/about/,/archive/,/mtg-skill-analyzer/,/glasshand/,/fresh-cards/,/Portfolio/,/Portfolio/text/,/Portfolio/resume/,/Portfolio/research/handoff-protocol/,/Portfolio/research/failure-modes/,/Portfolio/research/landscape-2026/,/Portfolio/research/agent-economies/" | split: "," %}
 {%- for path in paths %}
   <url><loc>{{ site.url }}{{ path }}</loc></url>
 {%- endfor %}

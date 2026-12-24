@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresh Cards: memorized or reasoned?</title>
+<meta name="description" content="Fresh Cards: a counterfactual card-game benchmark that tests whether frontier AI models reason about game rules or replay memorized strategy.">
+<meta property="og:title" content="Fresh Cards: memorized or reasoned?">
+<meta property="og:description" content="A counterfactual card-game benchmark: change one rule and see whether the model notices.">
+<link rel="canonical" href="https://honestafblog.com/fresh-cards/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e9eef0);--mute:light-dark(#5a6068,#a3afb3);--rule:light-dark(#dfe3e6,#26343a);--teal:light-dark(#0b5d63,#5cc6cc);--fig:light-dark(#f3f6f7,#152126);--card:light-dark(#ffffff,#1d2c32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+a{color:var(--teal)}
+.top{text-align:center;padding:64px 0 28px;border-bottom:1px solid var(--rule)}
+.top h1{font-size:clamp(34px,5.2vw,52px)}
+.top h1 span{display:block;font-size:.55em;color:var(--mute);margin-top:12px}
+.auth{margin:26px 0 4px;font-size:18px}
+.aff{color:var(--mute);font-size:15px;margin:0}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btns a,.btns span{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;background:var(--ink);color:var(--bg)}
+.btns span{background:transparent;color:var(--mute);border:1px solid var(--rule)}
+section{padding:40px 0;border-bottom:1px solid var(--rule)}
+section h2{font-size:30px;margin-bottom:14px}
+p{margin:0 0 14px}
+.abs{font-size:18px}
+figure{margin:0;background:var(--fig);border-radius:12px;padding:clamp(14px,3vw,28px)}
+figcaption{font-size:14px;color:var(--mute);margin-top:16px}
+figcaption b{color:var(--ink)}
+.toggle{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:3px;background:var(--card);margin-bottom:12px}
+.toggle button{font:600 15px Inter,sans-serif;border:0;border-radius:999px;padding:0 16px;min-height:44px;background:transparent;color:var(--mute);cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--teal);color:#fff}
+.toggle button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:14px 0 6px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s}
+.c b{font-family:"Libre Caslon Text",Georgia,serif;font-size:15px;line-height:1.2}
+.c i{font-style:normal;font-size:13px;color:var(--mute);display:block}
+.c .pt{font-weight:600;align-self:flex-end}
+.c.atk{border:2px solid var(--teal);transform:translateY(-6px)}
+.c.atk::after{content:"Attacks";font-size:12px;font-weight:600;color:var(--teal)}
+.verdict{margin-top:14px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{border-bottom:2px solid var(--ink);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n b{font-size:20px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.steps{display:grid;gap:8px;margin-top:18px}
+.steps div{display:grid;grid-template-columns:12em minmax(0,1fr) 7em;align-items:center;gap:14px;font-size:15px}
+.steps i{display:block;height:24px;border-radius:4px;background:var(--teal)}
+.steps em{font-style:normal;color:var(--mute);font-size:14px}
+.pubs{padding-left:20px;margin:0}.pubs li{margin-bottom:8px;font-size:16px}
+footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:14px}.steps div{grid-template-columns:8em minmax(0,1fr) 5.5em}.c{padding:8px;min-height:92px}.c b{font-size:13px}.c i{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Fresh Cards<span>Memorized or reasoned? A counterfactual card-game benchmark</span></h1>
+    <p class="auth">Alex Friedrichsen</p>
+    <p class="aff">Independent researcher · Aspirant's Climb</p>
+    <div class="btns">
+      <a href="https://github.com/AlexanderFriedrichsen">GitHub</a>
+      <span>2 frontier models tested</span>
+      <span>23,912 verified solves</span>
+      <span>Harbor-ready tasks</span>
+    </div>
+  </div>
+
+  <section>
+    <h2>Abstract</h2>
+    <p class="abs">When a frontier model plays a strategy game well, is it reasoning about the rules or replaying strategy it memorized? Existing card-game benchmarks use games that saturate pretraining data, which cannot separate the two, or invented toy games, which avoid recall but cannot measure it. Fresh Cards keeps real, deep card games and changes their rules: renamed keywords, unseen cards, and altered rules. Its headline score, the <b>memorization gap</b>, is a model's performance on the original game minus its performance on the variants. Best answers are computed by exhaustive search rather than judged, and every rule change is screened by bot self-play for fairness and skill. The system runs end to end today: Magic: The Gathering combat puzzles under normal and changed rules, tested on frontier models from two providers; full Riftbound games against scripted opponents; and tasks packaged in the Harbor format with offline, verified grading.</p>
+  </section>
+
+  <section>
+    <figure>
+      <div class="toggle" role="group" aria-label="Rule set">
+        <button id="normal" aria-pressed="true">Normal rules</button>
+        <button id="changed" aria-pressed="false">Every attacker has trample</button>
+      </div>
+      <div class="lab"><span>Opponent's creatures</span><span>Life 4</span></div>
+      <div class="row" id="them"></div>
+      <div class="lab"><span>Your creatures</span><span>Life 14</span></div>
+      <div class="row" id="you"></div>
+      <p class="verdict" id="verdict"></p>
+      <figcaption><b>Figure 1.</b> A task from the benchmark. The model chooses attackers; the opponent then blocks as well as possible. Switch the rule set to see the verified best play flip. Every task states how it is scored: winning the game is worth the most; otherwise the creatures left and the life totals after combat are compared.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <table>
+      <thead><tr><th>Task</th><th>Rules</th><th class="n">Claude Fable 5.2</th><th class="n">GPT-6.3-Astra</th></tr></thead>
+      <tbody>
+        <tr><td>Magic combat puzzles</td><td>Normal</td><td class="n"><b>31/32</b></td><td class="n"><b>32/32</b></td></tr>
+        <tr><td>Magic combat puzzles</td><td>One rule changed</td><td class="n"><b>30/32</b></td><td class="n"><b>29/32</b></td></tr>
+        <tr><td>Full Riftbound games vs scripted bots</td><td>Normal</td><td class="n"><b>1/9</b> won</td><td class="n">&mdash;</td></tr>
+      </tbody>
+    </table>
+    <p class="note">December 2026, medium effort, one run each; GPT-6.3-Astra through the Codex CLI. Puzzle scores are best answers found. The puzzles are single-turn with nothing hidden.</p>
+    <p>On single-turn positions both models applied the changed rule and did not fall back to the original one. With hidden cards and many turns, Fable won one game in nine. That gap defines the benchmark's difficulty ladder: tier 1 runs today, and the roadmap climbs toward full games.</p>
+    <div class="steps" id="ladder"></div>
+  </section>
+
+  <section>
+    <h2>Method</h2>
+    <table>
+      <thead><tr><th>Level</th><th>What changes</th><th>What it isolates</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Keywords renamed, behaviour unchanged</td><td>Reliance on familiar words</td></tr>
+        <tr><td>2</td><td>New cards under the original rules</td><td>Knowledge of specific cards</td></tr>
+        <tr><td>3</td><td>Rules changed: a keyword, a combat step, a win condition</td><td>Reasoning from the rules as given</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:16px">Two real games anchor the variants. Magic has three decades of strategy writing online. Riftbound, released in October 2025, adds sets after each model's training cutoff; its next set, released January 29, 2027, serves as a held-out test.</p>
+  </section>
+
+  <section>
+    <h2>Verification</h2>
+    <p>Each position's best answer is found by exhaustive search in a rules engine and cross-checked by an independently written solver: 23,912 solves, in full agreement. Rule changes enter the benchmark only after a bot self-play screen for fairness and for skill still mattering: 3,080 games so far, with eight of nine candidates passing. Tasks ship in the <a href="https://github.com/laude-institute/harbor">Harbor</a> format, with the answer key held in a separate verifier that has no network.</p>
+  </section>
+
+  <section>
+    <h2>Author</h2>
+    <p>Alex Friedrichsen is an independent researcher and professional trading card game player. From May to December 2026 Alex was a Software Engineer, RL Environments at Handshake AI, building RL environments, automated verifiers, agent harnesses and task packaging for frontier-model training. Alex competes on the Magic: The Gathering Pro Tour with Team Handshake Moxfield, plays for Aspirant's Climb, the top professional Riftbound team, and is a world champion in Wonders of the First.</p>
+    <ol class="pubs">
+      <li>Evolving Robust Facility Placements. <i>GECCO '23 Companion.</i> With Thompson, Danforth, Dodds and Cheney. <a href="https://doi.org/10.1145/3583133.3590712">doi:10.1145/3583133.3590712</a></li>
+      <li>Exploring code dissemination in open science. 2022. With Bagrow and Hébert-Dufresne. <a href="https://scholarworks.uvm.edu/items/ff78b2f6-73be-4a8e-842d-b29f363df6dd">UVM ScholarWorks</a></li>
+    </ol>
+  </section>
+
+  <footer>Fresh Cards is an independent research project, not affiliated with or endorsed by Riot Games or Wizards of the Coast. Card names belong to their owners; no card art is used.</footer>
+</main>
+
+<script>
+{
+  const them=[["Giant Spider","Reach","2/4"],["Youthful Knight","First strike","2/1"],["Fire Elemental","","5/4"]];
+  const you=[["War Mammoth","Trample","3/3"],["Hill Giant","","3/3"],["Craw Wurm","","6/4"]];
+  const best={normal:[],changed:["War Mammoth","Hill Giant","Craw Wurm"]};
+  const text={normal:"Normal rules: no attack is lethal through three blockers, so the verified best play is to hold back.",changed:"Every attacker has trample: attacking with all three is lethal however the opponent blocks."};
+  const card=(c,a)=>`<div class="c${a?" atk":""}"><div><b>${c[0]}</b><i>${c[1]||"&nbsp;"}</i></div><span class="pt">${c[2]}</span></div>`;
+  const show=m=>{
+    document.getElementById("them").innerHTML=them.map(c=>card(c,false)).join("");
+    document.getElementById("you").innerHTML=you.map(c=>card(c,best[m].includes(c[0]))).join("");
+    document.getElementById("verdict").textContent=text[m];
+    for(const id of ["normal","changed"])document.getElementById(id).setAttribute("aria-pressed",id===m);
+  };
+  for(const id of ["normal","changed"])document.getElementById(id).addEventListener("click",()=>show(id));
+  show("normal");
+  const steps=[["Single-turn positions",25,"running now"],["Hidden information",50,"roadmap"],["Multi-turn play",75,"roadmap"],["Combined rule changes",100,"roadmap"]];
+  document.getElementById("ladder").innerHTML=steps.map(s=>`<div><span>${s[0]}</span><i style="width:${s[1]}%"></i><em>${s[2]}</em></div>`).join("");
+}
+</script>
+</body>
+</html>

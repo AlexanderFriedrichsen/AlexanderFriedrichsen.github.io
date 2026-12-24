@@ -18,6 +18,7 @@ The portfolio at {{ site.url }}/Portfolio/ is an interactive Windows XP-style de
 
 - [Portfolio]({{ site.url }}/Portfolio/): the interactive version
 - [MTG Skill Analyzer]({{ site.url }}/mtg-skill-analyzer/): Magic matchup win rates adjusted for player skill
+- [Glasshand]({{ site.url }}/glasshand/): an original two-player card game, played in the browser by sending a friend a link
 
 ## Blog posts
 {% for post in site.posts %}

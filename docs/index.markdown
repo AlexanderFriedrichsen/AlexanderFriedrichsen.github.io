@@ -6,6 +6,9 @@ layout: home
 ---
 # Link to [Portfolio](https://honestafblog.com/Portfolio)
 
+# Play [In your own hand](https://honestafblog.com/in-your-own-hand/)
+A first-person horror game about something you keep forgetting. It runs in your browser, and headphones help.
+
 
 ## This site is a work in progress. 
 Not all pages may function, and not all content is polished, up to date, or reflects opinions other than my own. 

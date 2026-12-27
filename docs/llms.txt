@@ -20,6 +20,7 @@ The portfolio at {{ site.url }}/Portfolio/ is an interactive Windows XP-style de
 - [MTG Skill Analyzer]({{ site.url }}/mtg-skill-analyzer/): Magic matchup win rates adjusted for player skill
 - [Fresh Cards]({{ site.url }}/fresh-cards/): a counterfactual card-game benchmark that tests whether AI models reason about rules or replay memorized strategy
 - [Glasshand]({{ site.url }}/glasshand/): an original two-player card game, played in the browser by sending a friend a link
+- [In your own hand]({{ site.url }}/in-your-own-hand/): an original first-person horror game about a creature you cannot remember, played in the browser
 
 ## Blog posts
 {% for post in site.posts %}

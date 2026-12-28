@@ -137,7 +137,7 @@ BW is a strong color pair focusing on lifegain and fodder creatures, capable of 
 Another of the weaker color pairs, BG centers on the morbid mechanic. Like similar mechanics that trigger from normal gameplay patterns, it's difficult to build around deliberately. BG typically plays as a "good stuff" archetype.
 
 ### 3-0 Deck Example
-![BG 3-0](\assets\images\2024-11-20\BG_3-0.png)
+![BG 3-0](\assets\images\2024-11-20\GB_3-0.png)
 
 ### Overperformers
 - Evolving Wilds
@@ -220,7 +220,7 @@ While the Gruul mechanic centers on power 4 or greater, like GB, this usually ha
 WR embodies classic go-wide token aggro, heavily dependent on synergy.
 
 ### 3-0 Deck Example
-![WR 3-0](\assets\images\2024-11-20\WR_3-0.png)
+![WR 3-0](\assets\images\2024-11-20\RW_3-0.png)
 
 ### Overperformers
 - Dazzling Angel

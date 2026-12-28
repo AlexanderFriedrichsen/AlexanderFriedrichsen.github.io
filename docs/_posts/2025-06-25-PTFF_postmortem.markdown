@@ -38,7 +38,7 @@ We've gotten far off the specifics of the Vegas trip (and that's totally okay) a
 
 Party on Saturday post event in the penthouse, the non-master bathroom was bigger than my bedroom at home:
 
-![bathroom sweep gif](\assets\images\PTFF\bathroomsweep.mp4)
+<video src="/assets/images/PTFF/bathroomsweep.mp4" controls muted playsinline preload="metadata" style="max-width: 100%" aria-label="Bathroom sweep"></video>
 
 Playing in my first WSOP event, a 500$ freezeout. I had registered for the event alongside Javier Dominguez, Nathan Steur, and Karl Sarap. Somehow, Nathan and I were placed at the same table! Unlucky! Then, after about 30 minutes, Michael Acevedo was sat down at our table coming off a huge win the night before. None of us ended up day 2ing this one, but we lasted a while in a field of thousands, nonetheless.
 

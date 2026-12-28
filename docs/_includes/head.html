@@ -2,6 +2,17 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- if page.url == "/" or page.url == "/portfolio/" %}
+  {%- comment -%}
+    Computers land on the portfolio desktop; phones and tablets get this page.
+    The query is the portfolio's own gate, so nobody is sent there and back.
+  {%- endcomment %}
+  <script>
+    if (window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches) {
+      window.location.replace('/Portfolio/');
+    }
+  </script>
+  {%- endif %}
   {%- seo -%}
   <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
   <link rel="shortcut icon" type="image/png" href="assets/favicon/favicon-32x32-2.png">

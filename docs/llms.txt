@@ -6,7 +6,7 @@ sitemap: false
 
 > The personal site of Alex Friedrichsen (HonestAF): a blog about AI agents, data science and competitive Magic: The Gathering, plus a portfolio and resume.
 
-The portfolio at {{ site.url }}/Portfolio/ is an interactive Windows XP-style desktop made for people to explore. For the same information as plain text, read the text version below.
+On a computer, the home page forwards to the portfolio. The portfolio at {{ site.url }}/Portfolio/ is an interactive Windows XP-style desktop made for people to explore. For the same information as plain text, read the text version below.
 
 ## About Alex
 

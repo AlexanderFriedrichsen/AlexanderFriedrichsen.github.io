@@ -78,7 +78,7 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
 
   <section>
     <h2>Abstract</h2>
-    <p class="abs">When a frontier model plays a strategy game well, is it reasoning about the rules or replaying strategy it memorized? Existing card-game benchmarks use games that saturate pretraining data, which cannot separate the two, or invented toy games, which avoid recall but cannot measure it. Fresh Cards keeps real, deep card games and changes their rules: renamed keywords, unseen cards, and altered rules. Its headline score, the <b>memorization gap</b>, is a model's performance on the original game minus its performance on the variants. Best answers are computed by exhaustive search rather than judged, and every rule change is screened by bot self-play for fairness and skill. The system runs end to end today: Magic: The Gathering combat puzzles under normal and changed rules, tested on frontier models from two providers; full Riftbound games against scripted opponents; and tasks packaged in the Harbor format with offline, verified grading.</p>
+    <p class="abs">When a frontier model plays a strategy game well, is it reasoning about the rules or replaying strategy it memorized? Existing card-game benchmarks use games that saturate pretraining data, which cannot separate the two, or invented toy games, which avoid recall but cannot measure it. Fresh Cards keeps real, deep card games and changes their rules: renamed keywords, unseen cards, and altered rules. Its headline score, the <b>memorization gap</b>, is a model's performance on the original game minus its performance on the variants. Best answers are computed by exhaustive search rather than judged, and every rule change is screened by bot self-play for fairness and skill. The system runs end to end today: Magic: The Gathering combat puzzles under normal and changed rules, tested on frontier models from two providers; full Riftbound games against bots trained by self-play; and tasks packaged in the Harbor format with offline, verified grading.</p>
   </section>
 
   <section>
@@ -87,12 +87,12 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
         <button id="normal" aria-pressed="true">Normal rules</button>
         <button id="changed" aria-pressed="false">Every attacker has trample</button>
       </div>
-      <div class="lab"><span>Opponent's creatures</span><span>Life 4</span></div>
+      <div class="lab"><span>Opponent's creatures</span><span>Life 3</span></div>
       <div class="row" id="them"></div>
-      <div class="lab"><span>Your creatures</span><span>Life 14</span></div>
+      <div class="lab"><span>Your creatures</span><span>Life 11</span></div>
       <div class="row" id="you"></div>
       <p class="verdict" id="verdict"></p>
-      <figcaption><b>Figure 1.</b> A task from the benchmark. The model chooses attackers; the opponent then blocks as well as possible. Switch the rule set to see the verified best play flip. Every task states how it is scored: winning the game is worth the most; otherwise the creatures left and the life totals after combat are compared.</figcaption>
+      <figcaption><b>Figure 1.</b> A sample task in the benchmark's format, not part of the test set. The model chooses attackers; the opponent then blocks as well as possible. Switch the rule set to see the verified best play flip. Every task states how it is scored: winning the game is worth the most; otherwise the creatures left and the life totals after combat are compared.</figcaption>
     </figure>
   </section>
 
@@ -103,10 +103,10 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
       <tbody>
         <tr><td>Magic combat puzzles</td><td>Normal</td><td class="n"><b>31/32</b></td><td class="n"><b>32/32</b></td></tr>
         <tr><td>Magic combat puzzles</td><td>One rule changed</td><td class="n"><b>30/32</b></td><td class="n"><b>29/32</b></td></tr>
-        <tr><td>Full Riftbound games vs scripted bots</td><td>Normal</td><td class="n"><b>1/9</b> won</td><td class="n">&mdash;</td></tr>
+        <tr><td>Full Riftbound games vs bots trained by self-play</td><td>Normal</td><td class="n"><b>1/9</b> won</td><td class="n">&mdash;</td></tr>
       </tbody>
     </table>
-    <p class="note">December 2026, medium effort, one run each; GPT-6.3-Astra through the Codex CLI. Puzzle scores are best answers found. The puzzles are single-turn with nothing hidden.</p>
+    <p class="note">December 2026, medium effort, one run each; GPT-6.3-Astra through the Codex CLI. Puzzle scores are best answers found. The puzzles are single-turn with nothing hidden. In the Riftbound games, Fable had a starter deck and no rules text, against decks that finished first or second at events.</p>
     <p>On single-turn positions both models applied the changed rule and did not fall back to the original one. With hidden cards and many turns, Fable won one game in nine. That gap defines the benchmark's difficulty ladder: tier 1 runs today, and the roadmap climbs toward full games.</p>
     <div class="steps" id="ladder"></div>
   </section>
@@ -126,7 +126,7 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
 
   <section>
     <h2>Verification</h2>
-    <p>Each position's best answer is found by exhaustive search in a rules engine and cross-checked by an independently written solver: 23,912 solves, in full agreement. Rule changes enter the benchmark only after a bot self-play screen for fairness and for skill still mattering: 3,080 games so far, with eight of nine candidates passing. Tasks ship in the <a href="https://github.com/laude-institute/harbor">Harbor</a> format, with the answer key held in a separate verifier that has no network.</p>
+    <p>Each position's best answer is found by exhaustive search in managym, a third-party rules engine, and cross-checked by an independently written solver: 23,912 solves, in full agreement. Rule changes enter the benchmark only after a bot self-play screen for fairness and for skill still mattering: 3,080 games so far, with eight of nine candidates passing. Tasks ship in the <a href="https://github.com/laude-institute/harbor">Harbor</a> format, with the answer key held in a separate verifier that has no network.</p>
   </section>
 
   <section>
@@ -143,9 +143,9 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
 
 <script>
 {
-  const them=[["Giant Spider","Reach","2/4"],["Youthful Knight","First strike","2/1"],["Fire Elemental","","5/4"]];
-  const you=[["War Mammoth","Trample","3/3"],["Hill Giant","","3/3"],["Craw Wurm","","6/4"]];
-  const best={normal:[],changed:["War Mammoth","Hill Giant","Craw Wurm"]};
+  const them=[["Savannah Lions","","2/1"],["Runeclaw Bear","","2/2"],["Hill Giant","","3/3"]];
+  const you=[["Turtle-Seals","Vigilance","2/4"],["Craw Wurm","","6/4"],["Youthful Knight","First strike","2/1"]];
+  const best={normal:[],changed:["Turtle-Seals","Craw Wurm","Youthful Knight"]};
   const text={normal:"Normal rules: no attack is lethal through three blockers, so the verified best play is to hold back.",changed:"Every attacker has trample: attacking with all three is lethal however the opponent blocks."};
   const card=(c,a)=>`<div class="c${a?" atk":""}"><div><b>${c[0]}</b><i>${c[1]||"&nbsp;"}</i></div><span class="pt">${c[2]}</span></div>`;
   const show=m=>{

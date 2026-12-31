@@ -7,7 +7,7 @@
 body.day{--sky:#36303f;--panel:#463d4e;--line:#6f6277;--soft:#d6c8d8}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--sky);color:var(--ink);font:400 19px/1.45 "Alegreya Sans",system-ui,sans-serif;min-height:100vh;transition:background 1.5s}
 h1,h2{font-family:Almendra,Georgia,serif;line-height:1.08;margin:0 0 12px;overflow-wrap:anywhere}h1{font-size:clamp(38px,8vw,60px)}h2{font-size:28px}p{margin:0 0 12px;white-space:pre-line}
-main{max-width:760px;margin:auto;padding:26px 16px 60px}a{color:var(--brass)}button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+main{max-width:760px;margin:auto;padding:26px 16px 60px}a{color:var(--brass)}button,input,select{font:inherit;color:inherit}select{background:var(--panel);border:1px solid var(--line);border-radius:7px;min-height:48px;padding:8px;max-width:100%}:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 button{background:none;border:1px solid var(--line);border-radius:7px;min-height:48px;padding:8px 16px;cursor:pointer;overflow-wrap:anywhere}button.main{background:var(--brass);color:var(--dark);border:0;font-weight:700;width:100%;margin:10px 0;font-size:21px}button:disabled{opacity:.4;cursor:default}button.on{background:var(--parch);color:var(--dark);font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}.row input{flex:1}input{background:#0005;border:1px solid var(--line);border-radius:7px;padding:10px 12px;min-height:48px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.panel{background:var(--panel);border-radius:10px;padding:18px;margin:18px 0}.speech{font:400 25px/1.35 Almendra,serif;color:var(--brass)}
@@ -17,4 +17,4 @@ svg{width:100%;height:auto;display:block}@media(prefers-reduced-motion:reduce){*
 </style></head><body><p id="net" class="panel quiet" role="status" hidden></p><main id="app"><h1>The Bell Tower</h1><p>Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
-<script type="module" src="play.js"></script></body></html>
+<script type="module" src="play.js?v=3"></script></body></html>

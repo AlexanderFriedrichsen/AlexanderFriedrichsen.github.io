@@ -42,8 +42,15 @@ function host() {
   const save = () => { try { localStorage[KEY] = JSON.stringify(H); } catch {} }, synth = window.speechSynthesis;
   // Speech: lines queue up, and the microphone is off while the page is talking so that it never hears itself.
   let talking = 0, heard = [], rec = null, mic = false, wantAsk = 0, asking = false; const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const voice = () => { const v = synth.getVoices().filter(v => /^en/i.test(v.lang)); return v.find(v => /natural|enhanced|premium|samantha|google/i.test(v.name)); };
-  const speak = (t, after) => { if (mute || !synth || !t) return; if (!after) { synth.cancel(); talking = 0; } const u = new SpeechSynthesisUtterance(t), v = voice(); u.rate = .93; u.lang = 'en-US'; if (v) u.voice = v; talking++; hush(); let done = false; u.onend = u.onerror = () => { if (done) return; done = true; talking = Math.max(0, talking - 1); if (!talking) setTimeout(hear, 300); }; synth.speak(u); };
+  const VKEY = 'belltower-voice', rank = v => /premium/i.test(v.name) ? 0 : /enhanced|natural/i.test(v.name) ? 1 : /google us/i.test(v.name) ? 2 : /google/i.test(v.name) ? 3 : /samantha/i.test(v.name) ? 4 : 5;
+  const voices = () => (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang)).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const voice = () => { let k = ''; try { k = localStorage[VKEY]; } catch {} const v = voices(); return v.find(x => x.voiceURI === k) || v[0]; };
+  // One sentence at a time, because Chrome's online voices stop partway through long lines.
+  let run = 0; const speak = (t, after) => { if (mute || !synth || !t) return; if (!after) { run++; synth.cancel(); talking = 0; } const me = run, v = voice(); hush();
+    for (const x of t.match(/[^.!?]+[.!?]*[”"’]*\s*/g) || [t]) { const u = new SpeechSynthesisUtterance(x.trim()); u.rate = .95; u.lang = v?.lang || 'en-US'; if (v) u.voice = v; talking++; let done = false; u.onend = u.onerror = () => { if (done || me !== run) return; done = true; talking = Math.max(0, talking - 1); if (!talking) setTimeout(hear, 300); }; synth.speak(u); } };
+  if (synth) synth.onvoiceschanged = () => { if (H) draw(); };
+  const quiet = () => { run++; synth?.cancel(); talking = 0; hear(); };
+  const voicePick = () => { const v = voices(), now = voice(); return v.length > 1 && h('label', { className: 'row' }, 'Voice ', h('select', { onchange: e => { try { localStorage[VKEY] = e.target.value; } catch {} speak('Good evening. I will be your Storyteller tonight.'); } }, v.map(x => h('option', { value: x.voiceURI, selected: x === now }, x.name)))); };
   const hush = () => { try { rec?.abort(); } catch {} }, hear = () => { if (mic && !talking && rec) try { rec.start(); } catch {} };
   function listen(yes) { mic = yes && !!Rec; if (!mic) { hush(); return; } if (!rec) { rec = new Rec(); rec.continuous = true; rec.lang = 'en-US'; rec.onend = () => setTimeout(hear, 400); rec.onerror = e => { if (/not-allowed|service-not-allowed/.test(e.error)) { mic = false; draw(); } };
     rec.onresult = e => { for (let k = e.resultIndex; k < e.results.length; k++) if (e.results[k].isFinal) said_(e.results[k][0].transcript.trim()); }; } hear(); }
@@ -78,7 +85,7 @@ function host() {
   function claudePanel() {
     if (!B.brain.on) return h('details', { className: 'panel' }, h('summary', {}, 'Claude isn’t connected. The game still works without it.'), para('To connect it, open Terminal on this computer, paste this line, press Return, and leave the window open:', 'cl'), h('code', { style: 'overflow-wrap:anywhere;user-select:all' }, 'curl -fsSL https://honestafblog.com/botc/bridge.mjs -o ~/bridge.mjs && node ~/bridge.mjs'), para('It needs Node and Claude Code, signed in with your Claude plan. Use Chrome, and allow this page to reach apps on your device if it asks.', 'quiet'));
     return h('div', { className: 'panel' }, para(asking ? 'Claude is thinking…' : mic ? 'Claude is connected and listening. Say “Storyteller” and then your question.' : 'Claude is connected.'), B.brain.error && para(B.brain.error, 'quiet'),
-      Rec ? h('div', { className: 'row' }, btn(mic ? 'Stop listening' : 'Let Claude listen', () => { listen(!mic); draw(); }, mic ? 'on' : ''), mic && btn('Ask now', () => { wantAsk = Date.now() + 12000; synth?.cancel(); talking = 0; hear(); })) : para('This browser can’t listen. Chrome can.', 'quiet'),
+      Rec ? h('div', { className: 'row' }, btn(mic ? 'Stop listening' : 'Let Claude listen', () => { listen(!mic); draw(); }, mic ? 'on' : ''), mic && btn('Ask now', () => { wantAsk = Date.now() + 12000; quiet(); })) : para('This browser can’t listen. Chrome can.', 'quiet'),
       !mic && para('While listening is on, your browser’s speech service turns the table’s talk into text, and that text goes to Claude. Tell everyone first.', 'quiet'));
   }
   const linkList = () => h('div', { className: 'panel' }, h('h2', {}, 'Player links'), para('Scan your own code, or send the links from this device.'), H.t.names.map((n, i) => { const u = `${location.origin}${location.pathname}#j=${H.room}.${H.t.toks[i]}`, q = qrcode(0, 'M'); q.addData(u); q.make();
@@ -95,8 +102,8 @@ function host() {
       if (b != null) out.push(para(`${t.names[b]} is about to be executed, with ${s.block.votes} votes.`)); out.push(go(s.ended ? 'Go to night' : b != null ? `Execute ${t.names[b]}, then night` : 'No execution, go to night', () => { end = 0; T.endDay(t); if (t.stage === 'night') readTable(); })); }
     if (t.stage === 'over') out.push(ending(t), go('Play again, same people', () => { heard = []; T.deal(t); }));
     if (s && t.stage !== 'over') out.push(h('div', { className: 'panel' }, para('Alive: ' + G.alive(s).map(i => t.names[i]).join(', ')), s.players.some(p => p.dead) && para('Dead: ' + s.players.filter(p => p.dead).map(p => p.name + (p.voted ? ' (vote used)' : ' (one vote left)')).join(', ')), off.length ? para(`Disconnected: ${off.join(', ')}. Reopening their link puts them back where they were.`, 'quiet') : null));
-    out.push(claudePanel()); if (links) out.push(linkList());
-    out.push(h('div', { className: 'row' }, btn('Say it again', () => speak(t.say)), btn(mute ? 'Voice on' : 'Mute', () => { mute = !mute; synth?.cancel(); talking = 0; hear(); draw(); }), btn(links ? 'Hide links' : 'Show links', () => { links = !links; draw(); }), w.length && t.stage !== 'reveal' ? btn('Go on without them', () => { if (confirm('Move on without the players who haven’t finished?')) { T.next(t); up(); } }) : null, btn('New table', () => { if (confirm('End this game?')) { const n = t.names; H = null; save(); peer.destroy(); conns.clear(); setup(n); } })));
+    out.push(voicePick(), claudePanel()); if (links) out.push(linkList());
+    out.push(h('div', { className: 'row' }, btn('Say it again', () => speak(t.say)), btn(mute ? 'Voice on' : 'Mute', () => { mute = !mute; quiet(); draw(); }), btn(links ? 'Hide links' : 'Show links', () => { links = !links; draw(); }), w.length && t.stage !== 'reveal' ? btn('Go on without them', () => { if (confirm('Move on without the players who haven’t finished?')) { T.next(t); up(); } }) : null, btn('New table', () => { if (confirm('End this game?')) { const n = t.names; H = null; save(); peer.destroy(); conns.clear(); setup(n); } })));
     show(out);
   }
   function ending(t) {

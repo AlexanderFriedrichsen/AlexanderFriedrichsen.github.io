@@ -11,7 +11,7 @@ export const create = names => ({ names, toks: names.map(() => token(14)), stage
 const stage = (t, name, say) => { t.stage = name; t.turn++; t.in = {}; t.say = say; };
 
 export function deal(t) {
-  t.s = G.deal(t.names); t.sus = t.names.map(() => 0); t.odds = []; t.calls = []; t.res = {}; t.notes = t.names.map(() => []); t.nom = null;
+  t.s = G.deal(t.names); t.sus = t.names.map(() => 0); t.odds = []; t.calls = []; t.res = {}; t.notes = t.names.map(() => []); t.nom = null; t.read = null; t.shot = [];
   stage(t, 'reveal', 'Your characters are on your phones. Read yours in secret, then tap ready.');
 }
 
@@ -85,7 +85,7 @@ export function nightfall(t, before = '') {
   t.s.asleep = true; stage(t, 'night', `${before}Night ${t.s.night} falls. Heads down, and no talking. Everyone, answer the two questions on your phone.`);
 }
 function resolve(t) {
-  const s = t.s, P = s.players, did = {}; t.up = G.alive(s); t.est = chance(t); t.odds.push({ at: 'Night ' + s.night, v: t.est }); t.res = {}; t.raven = null;
+  const s = t.s, P = s.players, did = {}; t.up = G.alive(s); t.est = t.read?.night === s.night ? .6 * t.read.v + .4 * chance(t) : chance(t); t.odds.push({ at: 'Night ' + s.night, v: t.est }); t.res = {}; t.raven = null;
   t.sus = t.sus.map(x => x * .5);
   for (const i of t.up) { const v = t.in[i]; if (!v) continue; if (acting(t, i)) did[i] = v[0]; if (!G.evil(P[i].role)) t.sus[v[1][0]]++; }
   const tell = (i, x) => { t.res[i] = (t.res[i] ? t.res[i] + '\n' : '') + x; t.notes[i].push(`Night ${s.night}: ${x}`); };
